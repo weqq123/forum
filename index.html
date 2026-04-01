@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聚落论坛</title>
+<style>
+  /* ========== 重置 & 基础 ========== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #5b6cf9;
+    --primary-dark: #4558e8;
+    --primary-light: #eef0ff;
+    --accent: #ff6b6b;
+    --success: #4caf82;
+    --warning: #f5a623;
+    --bg: #f4f5f9;
+    --card: #ffffff;
+    --border: #e6e8ef;
+    --text: #2d3047;
+    --text-muted: #8b90a7;
+    --text-light: #b0b4c8;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(91,108,249,0.08);
+    --shadow-lg: 0 8px 32px rgba(91,108,249,0.14);
+    --header-h: 64px;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+  input, textarea { font-family: inherit; }
+  ul { list-style: none; }
+  img { display: block; max-width: 100%; }
+
+  /* ========== 顶部导航 ========== */
+  .header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--header-h);
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 24px;
+    box-shadow: var(--shadow);
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 20px; font-weight: 800; color: var(--primary);
+    margin-right: 32px;
+  }
+  .header-logo .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), #a78bfa);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 18px;
+  }
+  .header-nav { display: flex; gap: 4px; flex: 1; }
+  .nav-btn {
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 14px; color: var(--text-muted); font-weight: 500;
+    transition: all .2s;
+  }
+  .nav-btn:hover, .nav-btn.active { background: var(--primary-light); color: var(--primary); }
+  .header-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    transition: border-color .2s;
+  }
+  .search-box:focus-within { border-color: var(--primary); }
+  .search-box input {
+    border: none; background: none; outline: none;
+    width: 160px; font-size: 13px; color: var(--text);
+  }
+  .search-box input::placeholder { color: var(--text-muted); }
+  .search-icon { color: var(--text-muted); font-size: 14px; }
+  .btn-post {
+    background: var(--primary); color: #fff;
+    padding: 8px 20px; border-radius: 20px;
+    font-size: 14px; font-weight: 600;
+    transition: all .2s; white-space: nowrap;
+  }
+  .btn-post:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+  .user-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    border: 2px solid var(--border); transition: border-color .2s;
+  }
+  .user-avatar:hover { border-color: var(--primary); }
+
+  /* ========== 主布局 ========== */
+  .layout {
+    max-width: 1200px; margin: 0 auto;
+    padding: calc(var(--header-h) + 24px) 16px 40px;
+    display: grid; grid-template-columns: 220px 1fr 260px; gap: 20px;
+  }
+
+  /* ========== 侧栏 ========== */
+  .sidebar { position: sticky; top: calc(var(--header-h) + 16px); height: fit-content; }
+  .sidebar-card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .sidebar-title {
+    padding: 14px 16px 10px; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .cat-list { padding: 8px; }
+  .cat-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer;
+    transition: all .15s; font-size: 14px; color: var(--text);
+  }
+  .cat-item:hover { background: var(--bg); }
+  .cat-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+  .cat-icon { font-size: 18px; width: 28px; text-align: center; }
+  .cat-count {
+    margin-left: auto; font-size: 12px; color: var(--text-muted);
+    background: var(--bg); padding: 1px 7px; border-radius: 10px;
+  }
+  .cat-item.active .cat-count { background: var(--primary); color: #fff; }
+  .tags-wrap { padding: 12px 16px 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-chip {
+    background: var(--bg); color: var(--text-muted);
+    padding: 4px 10px; border-radius: 12px; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--border); transition: all .15s;
+  }
+  .tag-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* ========== 主内容区 ========== */
+  .main { min-width: 0; }
+  .sort-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 16px;
+    margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .sort-bar-label { color: var(--text-muted); font-size: 13px; margin-right: 4px; }
+  .sort-btn {
+    padding: 5px 12px; border-radius: 16px; font-size: 13px;
+    color: var(--text-muted); font-weight: 500; transition: all .15s;
+  }
+  .sort-btn:hover { color: var(--primary); }
+  .sort-btn.active {
+    background: var(--primary); color: #fff;
+  }
+  .sort-bar .spacer { flex: 1; }
+  .result-count { font-size: 13px; color: var(--text-muted); }
+
+  /* 帖子列表 */
+  .post-list { display: flex; flex-direction: column; gap: 12px; }
+  .post-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px 20px;
+    box-shadow: var(--shadow); cursor: pointer;
+    transition: all .2s; position: relative;
+  }
+  .post-card:hover {
+    border-color: var(--primary); box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+  .post-card.pinned { border-left: 3px solid var(--warning); }
+  .post-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .post-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 13px; flex-shrink: 0;
+  }
+  .post-author { font-weight: 600; font-size: 13px; }
+  .post-time { color: var(--text-muted); font-size: 12px; }
+  .post-cat-badge {
+    margin-left: auto; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .badge-tech { background: #ede9fe; color: #7c3aed; }
+  .badge-life { background: #fef3c7; color: #d97706; }
+  .badge-game { background: #dcfce7; color: #16a34a; }
+  .badge-science { background: #dbeafe; color: #2563eb; }
+  .badge-art { background: #fce7f3; color: #db2777; }
+  .badge-other { background: var(--bg); color: var(--text-muted); }
+  .post-pin-tag {
+    background: #fff7ed; color: var(--warning);
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+    border: 1px solid #fed7aa;
+  }
+  .post-title {
+    font-size: 16px; font-weight: 700; color: var(--text);
+    line-height: 1.4; margin-bottom: 8px;
+  }
+  .post-excerpt {
+    font-size: 13px; color: var(--text-muted); line-height: 1.6;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .post-tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    background: var(--primary-light); color: var(--primary); font-weight: 500;
+  }
+  .post-footer { display: flex; align-items: center; gap: 16px; }
+  .post-stat { display: flex; align-items: center; gap: 5px; color: var(--text-muted); font-size: 13px; }
+  .post-stat span { font-size: 15px; }
+  .post-like-btn {
+    display: flex; align-items: center; gap: 5px;
+    color: var(--text-muted); font-size: 13px;
+    padding: 4px 10px; border-radius: 16px;
+    transition: all .15s; margin-left: auto;
+  }
+  .post-like-btn:hover { color: var(--accent); background: #fff0f0; }
+  .post-like-btn.liked { color: var(--accent); font-weight: 600; }
+  .post-like-btn span { font-size: 15px; }
+
+  /* ========== 右侧边栏 ========== */
+  .right-sidebar { position: sticky; top: calc(var(--header-h) + 16px); height: fit-content; }
+  .widget {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .widget-header {
+    padding: 14px 16px 10px; font-size: 14px; font-weight: 700;
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px;
+  }
+  .widget-header span { font-size: 16px; }
+  .hot-list { padding: 8px; }
+  .hot-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 8px; border-radius: 8px; cursor: pointer; transition: background .15s;
+  }
+  .hot-item:hover { background: var(--bg); }
+  .hot-rank {
+    width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+    background: var(--bg); color: var(--text-muted);
+  }
+  .hot-rank.top1 { background: #fef3c7; color: #d97706; }
+  .hot-rank.top2 { background: #f3f4f6; color: #6b7280; }
+  .hot-rank.top3 { background: #fde8e8; color: #e02424; }
+  .hot-title { font-size: 13px; color: var(--text); line-height: 1.4; flex: 1; }
+  .hot-views { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .stat-box {
+    padding: 14px 16px; text-align: center;
+    border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .stat-box:nth-child(2n) { border-right: none; }
+  .stat-box:nth-last-child(-n+2) { border-bottom: none; }
+  .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .online-list { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .online-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-right: -2px; }
+
+  /* ========== 模态框（帖子详情 & 发帖） ========== */
+  .overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(30,32,48,.5); backdrop-filter: blur(4px);
+    align-items: flex-start; justify-content: center;
+    padding: 40px 16px; overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 16px;
+    width: 100%; max-width: 800px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-header {
+    padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .modal-title { font-size: 20px; font-weight: 800; flex: 1; line-height: 1.4; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px; display: flex;
+    align-items: center; justify-content: center; color: var(--text-muted);
+    font-size: 20px; transition: all .15s; flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--bg); color: var(--text); }
+  .modal-body { padding: 20px 24px; }
+  .modal-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .modal-author-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 16px;
+  }
+  .modal-author-info { flex: 1; }
+  .modal-author-name { font-size: 15px; font-weight: 700; }
+  .modal-author-time { font-size: 12px; color: var(--text-muted); }
+  .modal-post-content {
+    font-size: 15px; line-height: 1.8; color: var(--text);
+    padding: 16px 0; border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); margin-bottom: 20px;
+    white-space: pre-wrap;
+  }
+  .modal-actions { display: flex; gap: 10px; margin-bottom: 24px; }
+  .action-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 20px; font-size: 14px; font-weight: 600;
+    border: 1.5px solid var(--border); color: var(--text-muted);
+    transition: all .15s;
+  }
+  .action-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .action-btn.liked { border-color: var(--accent); color: var(--accent); background: #fff0f0; }
+  .action-btn span { font-size: 16px; }
+
+  /* 回复区 */
+  .replies-section {}
+  .replies-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .reply-count-badge {
+    background: var(--primary); color: #fff;
+    font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+  }
+  .reply-list { display: flex; flex-direction: column; gap: 0; }
+  .reply-item {
+    display: flex; gap: 12px; padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .reply-item:last-child { border-bottom: none; }
+  .reply-avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .reply-body { flex: 1; min-width: 0; }
+  .reply-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+  .reply-author { font-size: 14px; font-weight: 700; }
+  .reply-time { font-size: 12px; color: var(--text-muted); }
+  .reply-floor {
+    margin-left: auto; font-size: 11px; color: var(--text-light);
+    background: var(--bg); padding: 2px 7px; border-radius: 8px;
+  }
+  .reply-content { font-size: 14px; color: var(--text); line-height: 1.7; white-space: pre-wrap; }
+  .reply-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .reply-like-btn {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--text-muted); padding: 3px 8px;
+    border-radius: 12px; transition: all .15s;
+  }
+  .reply-like-btn:hover { color: var(--accent); background: #fff0f0; }
+  .reply-like-btn.liked { color: var(--accent); }
+  .reply-like-btn span { font-size: 13px; }
+
+  /* 回复输入框 */
+  .reply-box {
+    margin-top: 20px; padding-top: 20px;
+    border-top: 2px solid var(--border);
+  }
+  .reply-box-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .reply-editor {
+    width: 100%; min-height: 100px; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14px; color: var(--text); outline: none; resize: vertical;
+    transition: border-color .2s; line-height: 1.6; background: var(--bg);
+  }
+  .reply-editor:focus { border-color: var(--primary); background: #fff; }
+  .reply-editor::placeholder { color: var(--text-muted); }
+  .reply-submit-row { display: flex; justify-content: flex-end; margin-top: 10px; gap: 10px; }
+  .btn-submit {
+    background: var(--primary); color: #fff; padding: 9px 24px;
+    border-radius: 20px; font-size: 14px; font-weight: 600;
+    transition: all .2s;
+  }
+  .btn-submit:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-cancel {
+    background: var(--bg); color: var(--text-muted); padding: 9px 20px;
+    border-radius: 20px; font-size: 14px;
+    border: 1px solid var(--border); transition: all .2s;
+  }
+  .btn-cancel:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ========== 发帖模态框 ========== */
+  .new-post-modal { max-width: 680px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: .5px; }
+  .form-input {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color .2s; background: var(--bg);
+  }
+  .form-input:focus { border-color: var(--primary); background: #fff; }
+  .form-input::placeholder { color: var(--text-muted); }
+  .form-textarea {
+    min-height: 160px; resize: vertical; line-height: 1.7;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-select {
+    width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; color: var(--text);
+    outline: none; transition: border-color .2s; background: var(--bg);
+    cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b90a7' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  .form-select:focus { border-color: var(--primary); background-color: #fff; }
+  .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+
+  /* 用户登录弹窗 */
+  .login-modal { max-width: 420px; text-align: center; }
+  .login-modal .modal-body { padding: 30px 32px; }
+  .login-emoji { font-size: 52px; margin-bottom: 12px; }
+  .login-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .login-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+  .login-form-group { text-align: left; margin-bottom: 14px; }
+  .login-label { font-size: 13px; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 6px; }
+
+  /* ========== 通知 toast ========== */
+  .toast-container {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+    z-index: 999; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  }
+  .toast {
+    background: #1e2030; color: #fff;
+    padding: 10px 20px; border-radius: 20px; font-size: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    animation: toastIn .25s ease, toastOut .25s ease 2.5s forwards;
+    pointer-events: none;
+  }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--accent); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+  /* ========== 空状态 ========== */
+  .empty-state { text-align: center; padding: 48px 24px; }
+  .empty-icon { font-size: 52px; margin-bottom: 12px; }
+  .empty-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .empty-sub { font-size: 14px; color: var(--text-muted); }
+
+  /* ========== 分页 ========== */
+  .pagination { display: flex; justify-content: center; gap: 6px; margin-top: 24px; }
+  .page-btn {
+    width: 34px; height: 34px; border-radius: 8px; display: flex;
+    align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
+    color: var(--text-muted); border: 1px solid var(--border); transition: all .15s;
+  }
+  .page-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+  .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .page-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+  /* ========== 响应式 ========== */
+  @media (max-width: 1000px) {
+    .layout { grid-template-columns: 200px 1fr; }
+    .right-sidebar { display: none; }
+  }
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .header-logo span { display: none; }
+    .search-box input { width: 100px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-icon">💬</div>
+    <span>聚落论坛</span>
+  </div>
+  <nav class="header-nav">
+    <button class="nav-btn active" onclick="switchSection('home')">首页</button>
+    <button class="nav-btn" onclick="switchSection('latest')">最新</button>
+    <button class="nav-btn" onclick="switchSection('hot')">热门</button>
+  </nav>
+  <div class="header-right">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="搜索帖子..." id="searchInput" oninput="handleSearch(this.value)">
+    </div>
+    <button class="btn-post" onclick="openNewPost()">✏️ 发帖</button>
+    <div class="user-avatar" id="userAvatarBtn" onclick="handleUserClick()" title="点击登录/注册">?</div>
+  </div>
+</header>
+
+<!-- ===== 主布局 ===== -->
+<div class="layout">
+  <!-- 左侧栏 -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">板块分类</div>
+      <ul class="cat-list" id="catList"></ul>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">热门标签</div>
+      <div class="tags-wrap" id="tagList"></div>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main">
+    <div class="sort-bar">
+      <span class="sort-bar-label">排序：</span>
+      <button class="sort-btn active" onclick="setSort('default', this)">综合</button>
+      <button class="sort-btn" onclick="setSort('latest', this)">最新</button>
+      <button class="sort-btn" onclick="setSort('hot', this)">最热</button>
+      <button class="sort-btn" onclick="setSort('replies', this)">最多回复</button>
+      <div class="spacer"></div>
+      <span class="result-count" id="resultCount">共 0 篇帖子</span>
+    </div>
+    <div class="post-list" id="postList"></div>
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <!-- 右侧栏 -->
+  <aside class="right-sidebar">
+    <div class="widget">
+      <div class="widget-header"><span>🔥</span> 热门帖子</div>
+      <div class="hot-list" id="hotList"></div>
+    </div>
+    <div class="widget">
+      <div class="widget-header"><span>📊</span> 论坛统计</div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+    <div class="widget">
+      <div class="widget-header"><span>🟢</span> 当前在线</div>
+      <div class="online-list" id="onlineList"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ===== 帖子详情模态框 ===== -->
+<div class="overlay" id="postOverlay" onclick="closeOnOverlay(event, 'postOverlay')">
+  <div class="modal" id="postModal">
+    <div class="modal-header">
+      <div style="flex:1">
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-meta" id="modalMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('postOverlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-post-content" id="modalContent"></div>
+      <div class="modal-actions" id="modalActions"></div>
+      <div class="replies-section">
+        <div class="replies-title">回复 <span class="reply-count-badge" id="replyCountBadge">0</span></div>
+        <div class="reply-list" id="replyList"></div>
+        <div class="reply-box">
+          <div class="reply-box-title">✍️ 发表回复</div>
+          <textarea class="reply-editor" id="replyEditor" placeholder="写下你的想法..."></textarea>
+          <div class="reply-submit-row">
+            <button class="btn-cancel" onclick="document.getElementById('replyEditor').value=''">清空</button>
+            <button class="btn-submit" onclick="submitReply()">发表回复</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 发帖模态框 ===== -->
+<div class="overlay" id="newPostOverlay" onclick="closeOnOverlay(event, 'newPostOverlay')">
+  <div class="modal new-post-modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ 发布新帖子</div>
+      <button class="modal-close" onclick="closeModal('newPostOverlay')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">板块</label>
+          <select class="form-select" id="newPostCat"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">标签（用逗号分隔）</label>
+          <input type="text" class="form-input" id="newPostTags" placeholder="例：Python, 教程">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">标题</label>
+        <input type="text" class="form-input" id="newPostTitle" placeholder="一句话说清你的问题或想法...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">内容</label>
+        <textarea class="form-input form-textarea" id="newPostContent" placeholder="详细描述你的帖子内容..."></textarea>
+        <div class="form-hint">支持纯文本，换行会被保留。</div>
+      </div>
+      <div class="reply-submit-row">
+        <button class="btn-cancel" onclick="closeModal('newPostOverlay')">取消</button>
+        <button class="btn-submit" onclick="submitNewPost()">发布帖子</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 登录模态框 ===== -->
+<div class="overlay" id="loginOverlay" onclick="closeOnOverlay(event, 'loginOverlay')">
+  <div class="modal login-modal">
+    <div class="modal-body">
+      <div class="login-emoji">👋</div>
+      <div class="login-title">欢迎来到聚落论坛</div>
+      <div class="login-sub">登录后即可发帖、回复、点赞，加入讨论！</div>
+      <div class="login-form-group">
+        <label class="login-label">昵称</label>
+        <input type="text" class="form-input" id="loginName" placeholder="给自己起个名字" maxlength="16">
+      </div>
+      <div class="login-form-group">
+        <label class="login-label">签名（可选）</label>
+        <input type="text" class="form-input" id="loginBio" placeholder="介绍一下自己...">
+      </div>
+      <div class="reply-submit-row" style="margin-top:20px; justify-content:center;">
+        <button class="btn-cancel" onclick="closeModal('loginOverlay')">取消</button>
+        <button class="btn-submit" onclick="doLogin()">进入论坛</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ==================== 数据 ==================== */
+const AVATARS_BG = ['#5b6cf9','#f43f5e','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316','#6366f1'];
+const avatarColor = (name) => AVATARS_BG[(name.charCodeAt(0) || 0) % AVATARS_BG.length];
+const avatarLetter = (name) => (name || '?')[0].toUpperCase();
+
+const CATEGORIES = [
+  { id: 'all',     name: '全部板块', icon: '🏠', badge: 'badge-other' },
+  { id: 'tech',    name: '技术交流', icon: '💻', badge: 'badge-tech' },
+  { id: 'life',    name: '生活日常', icon: '🌿', badge: 'badge-life' },
+  { id: 'game',    name: '游戏天地', icon: '🎮', badge: 'badge-game' },
+  { id: 'science', name: '科学探索', icon: '🔭', badge: 'badge-science' },
+  { id: 'art',     name: '艺术创作', icon: '🎨', badge: 'badge-art' },
+  { id: 'other',   name: '其他闲聊', icon: '💬', badge: 'badge-other' },
+];
+
+const CAT_NAMES = Object.fromEntries(CATEGORIES.map(c => [c.id, c.name]));
+const CAT_BADGES = Object.fromEntries(CATEGORIES.map(c => [c.id, c.badge]));
+
+const HOT_TAGS = ['Python','JavaScript','AI','前端','后端','数据库','Linux','游戏推荐','摄影','二次元','健身','美食','旅行','读书'];
+
+let posts = [
+  {
+    id: 1, pinned: true,
+    title: '欢迎来到聚落论坛！请先阅读社区规则',
+    content: '大家好，欢迎来到聚落论坛！\n\n这里是我们共同的精神家园，希望每位成员都能愉快地交流和分享。\n\n社区规则如下：\n1. 尊重每一位成员，禁止人身攻击和恶意辱骂。\n2. 禁止发布违法、色情、赌博等违规内容。\n3. 发帖请选择合适的板块，保持内容质量。\n4. 遇到问题欢迎联系管理员。\n\n希望大家在这里玩得愉快！🎉',
+    cat: 'other', author: '管理员',
+    time: Date.now() - 86400000 * 30,
+    views: 8821, likes: 234, replies: [],
+    tags: ['公告', '规则'],
+  },
+  {
+    id: 2,
+    title: '分享我用 Python + AI 做了一个自动写作工具，效果超出预期',
+    content: '最近花了两周时间，用 Python 调用了一个大语言模型 API，做了一套自动生成文章草稿的工具。\n\n核心思路是：先让模型生成提纲，再逐段填充内容，最后通过规则后处理去掉重复内容。\n\n目前生成一篇1000字的文章大概需要20秒，质量比直接提问好很多。\n\n代码已经开源，有兴趣的可以一起完善！',
+    cat: 'tech', author: '码农小张',
+    time: Date.now() - 3600000 * 5,
+    views: 2341, likes: 87, replies: [
+      { id: 1, author: '前端菜鸟', content: '太厉害了！能不能分享一下 API 的调用方式？', time: Date.now() - 3600000 * 4, likes: 12 },
+      { id: 2, author: '算法爱好者', content: '关注了！期待看到开源代码链接～', time: Date.now() - 3600000 * 3, likes: 8 },
+    ],
+    tags: ['Python', 'AI', '开源'],
+  },
+  {
+    id: 3,
+    title: '推荐几款我玩了 100 小时以上的独立游戏，每一款都是神作',
+    content: '1. 《哈迪斯》- 肉鸽+动作+剧情完美融合，每一次死亡都是一次剧情推进，强烈推荐！\n\n2. 《空洞骑士》- 地图探索感绝了，Boss 设计极佳，画风独特。难度偏高，但打过之后很有成就感。\n\n3. 《星露谷物语》- 一个人做的游戏，内容量超大，适合减压放松，治愈系首选。\n\n4. 《死亡细胞》- 肉鸽动作游戏，手感极好，内容更新很积极。\n\n你们有没有其他好的独立游戏推荐？',
+    cat: 'game', author: '游戏发现者',
+    time: Date.now() - 3600000 * 12,
+    views: 1892, likes: 145, replies: [
+      { id: 1, author: '玩家A', content: '哈迪斯神作！我玩了200小时，每次重玩都有新体验', time: Date.now() - 3600000 * 11, likes: 23 },
+      { id: 2, author: '独立游戏粉', content: '再推荐一个：《蔚蓝》，关卡设计和音乐都是顶尖水平！', time: Date.now() - 3600000 * 10, likes: 15 },
+      { id: 3, author: '休闲玩家', content: '星露谷物语真的是神作！每次玩都忘记时间了哈哈', time: Date.now() - 3600000 * 8, likes: 9 },
+    ],
+    tags: ['游戏推荐', '独立游戏', '哈迪斯'],
+  },
+  {
+    id: 4,
+    title: '为什么现代人越来越难以专注？——关于注意力经济的思考',
+    content: '最近读了《注意力经济》这本书，有一些想法想和大家分享。\n\n我们每天刷手机、刷视频，感觉很爽，但实际上这是平台精心设计的"注意力陷阱"。无限滚动、消息通知、点赞反馈……这些设计的目的只有一个：让你无法离开。\n\n我自己做了个实验：一周不用短视频，改成读书和户外运动。结果发现，一周后，我的专注时间明显变长，睡眠也好多了。\n\n有没有人有类似的体验？或者有什么对抗注意力碎片化的好方法？',
+    cat: 'life', author: '深度思考者',
+    time: Date.now() - 3600000 * 20,
+    views: 1234, likes: 98, replies: [
+      { id: 1, author: '读书人', content: '深有同感！我现在每天固定1小时无手机阅读时间，确实效果很好', time: Date.now() - 3600000 * 19, likes: 18 },
+    ],
+    tags: ['读书', '生活思考', '专注力'],
+  },
+  {
+    id: 5,
+    title: '用业余时间学完了机器学习基础，分享我的学习路线',
+    content: '历时6个月，利用每天下班后的时间，我终于学完了机器学习的基础部分。\n\n学习路线：\n1. Python基础（2周）- 推荐《Python编程：从入门到实践》\n2. 数学基础（4周）- 线性代数、概率论、微积分\n3. ML基础理论（6周）- Andrew Ng的Coursera课程\n4. 实战项目（12周）- Kaggle竞赛入门题目\n\n工具：Jupyter Notebook、Sklearn、Pandas、Matplotlib\n\n感觉最难的是坚持，建议找个学习伙伴一起打卡！',
+    cat: 'tech', author: '自学战士',
+    time: Date.now() - 86400000 * 2,
+    views: 3456, likes: 201, replies: [
+      { id: 1, author: '数据分析师', content: '路线很实用！我当时也是这样学的，加油坚持！', time: Date.now() - 86400000 * 1.9, likes: 31 },
+      { id: 2, author: 'AI初学者', content: '请问Kaggle入门推荐哪个比赛？Titanic吗？', time: Date.now() - 86400000 * 1.8, likes: 7 },
+      { id: 3, author: '自学战士', content: '@AI初学者 对，从Titanic和房价预测开始，门槛低，参考资料多', time: Date.now() - 86400000 * 1.7, likes: 12 },
+    ],
+    tags: ['机器学习', 'Python', 'AI', '学习路线'],
+  },
+  {
+    id: 6,
+    title: '拍了半年星空摄影，分享几张最满意的照片和经验',
+    content: '入坑星空摄影半年了，踩了很多坑，也积累了一些经验。\n\n装备：\n- 机身：Sony A7III（全画幅很重要）\n- 镜头：Sigma 14mm f/1.8（大光圈+超广角）\n- 三脚架：稳定是第一位\n\n拍摄要点：\n1. 找远离城市光污染的地方（推荐用Light Pollution Map网站选址）\n2. 等待月相合适（新月前后最好）\n3. 曝光参数：ISO3200-6400, f/1.8, 15-20秒\n4. 后期用Lightroom调色，稍微拉高蓝色和对比度\n\n银河季节是每年4-9月，大家快去试试吧！',
+    cat: 'art', author: '星空猎人',
+    time: Date.now() - 86400000 * 5,
+    views: 2109, likes: 178, replies: [
+      { id: 1, author: '摄影爱好者', content: '太美了！请问有没有推荐的具体拍摄地点？', time: Date.now() - 86400000 * 4.9, likes: 14 },
+    ],
+    tags: ['摄影', '星空', 'Sony'],
+  },
+  {
+    id: 7,
+    title: '詹姆斯·韦伯望远镜拍到了宇宙诞生后仅3亿年的星系，震撼！',
+    content: '今天看到一则新闻，詹姆斯·韦伯太空望远镜（JWST）又一次打破了记录——拍摄到了宇宙诞生后仅3亿年形成的星系候选体。\n\n要知道宇宙大约是138亿年前诞生的，也就是说我们看到了大约135亿年前的光！\n\n这对宇宙学意义重大，因为目前的星系形成理论无法解释为什么这么早期就出现了如此成熟的星系结构。\n\n科学真的太美妙了，人类的认知边界还在不断扩展。大家怎么看？',
+    cat: 'science', author: '宇宙观察者',
+    time: Date.now() - 3600000 * 8,
+    views: 1543, likes: 132, replies: [
+      { id: 1, author: '天文爱好者', content: '每次看到JWST的新闻都很激动！期待更多发现', time: Date.now() - 3600000 * 7, likes: 21 },
+      { id: 2, author: '物理系学生', content: '这对暗物质和宇宙大爆炸理论也会有影响吧？', time: Date.now() - 3600000 * 6, likes: 8 },
+    ],
+    tags: ['天文', '宇宙', 'JWST'],
+  },
+  {
+    id: 8,
+    title: '在家做了一锅超好喝的骨汤拉面，分享详细做法！',
+    content: '周末花了5个小时熬了一锅猪骨汤底，真的比外面卖的还好喝！\n\n食材（2-3人份）：\n- 猪骨1.5kg（提前焯水去腥）\n- 姜片、大葱、八角\n- 拉面200g\n- 叉烧肉、溏心蛋、海苔、葱花适量\n\n熬汤步骤：\n1. 猪骨冷水下锅焯水，洗净\n2. 加足量水，大火烧开转小火煮4小时\n3. 加盐调味，汤白色奶白最佳\n\n叉烧：猪肩肉用生抽+老抽+蜂蜜+料酒腌制2小时，烤箱200度烤25分钟。\n\n溏心蛋：煮8分钟，冰水冷却后剥壳泡在酱油+味醂中冰箱放一晚。\n\n最终出品颜值和味道都满分！',
+    cat: 'life', author: '厨房探险家',
+    time: Date.now() - 86400000 * 1,
+    views: 987, likes: 112, replies: [
+      { id: 1, author: '吃货本货', content: '看完流口水了！溏心蛋的方法记下来了', time: Date.now() - 86400000 * 0.9, likes: 16 },
+      { id: 2, author: '美食达人', content: '骨汤一定要大火滚才能变白！这个技巧很多人不知道', time: Date.now() - 86400000 * 0.8, likes: 9 },
+    ],
+    tags: ['美食', '拉面', '食谱'],
+  },
+];
+
+let currentUser = JSON.parse(localStorage.getItem('forumUser') || 'null');
+let currentCat = 'all';
+let currentSort = 'default';
+let currentPostId = null;
+let searchQuery = '';
+let currentPage = 1;
+const PAGE_SIZE = 6;
+
+/* ==================== 工具函数 ==================== */
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+  if (diff < 86400000 * 30) return Math.floor(diff / 86400000) + ' 天前';
+  return new Date(ts).toLocaleDateString('zh-CN');
+}
+
+function numFmt(n) {
+  if (n >= 10000) return (n / 10000).toFixed(1) + 'w';
+  if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+  return n;
+}
+
+function toast(msg, type = '') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+function closeOnOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+/* ==================== 用户系统 ==================== */
+function updateUserUI() {
+  const btn = document.getElementById('userAvatarBtn');
+  if (currentUser) {
+    btn.textContent = avatarLetter(currentUser.name);
+    btn.style.background = `linear-gradient(135deg, ${avatarColor(currentUser.name)}, ${avatarColor(currentUser.name + '1')})`;
+    btn.title = currentUser.name;
+  } else {
+    btn.textContent = '?';
+    btn.style.background = 'linear-gradient(135deg, #ccc, #aaa)';
+    btn.title = '点击登录';
+  }
+}
+
+function handleUserClick() {
+  if (currentUser) {
+    if (confirm(`当前用户：${currentUser.name}\n是否退出登录？`)) {
+      currentUser = null;
+      localStorage.removeItem('forumUser');
+      updateUserUI();
+      toast('已退出登录');
+    }
+  } else {
+    openModal('loginOverlay');
+  }
+}
+
+function doLogin() {
+  const name = document.getElementById('loginName').value.trim();
+  const bio = document.getElementById('loginBio').value.trim();
+  if (!name) { toast('请输入昵称', 'error'); return; }
+  if (name.length > 16) { toast('昵称最多16个字符', 'error'); return; }
+  currentUser = { name, bio };
+  localStorage.setItem('forumUser', JSON.stringify(currentUser));
+  closeModal('loginOverlay');
+  updateUserUI();
+  toast(`欢迎你，${name}！🎉`, 'success');
+}
+
+/* ==================== 分类侧栏 ==================== */
+function renderCategories() {
+  const catList = document.getElementById('catList');
+  catList.innerHTML = CATEGORIES.map(c => {
+    const count = c.id === 'all' ? posts.length : posts.filter(p => p.cat === c.id).length;
+    return `<li class="cat-item ${currentCat === c.id ? 'active' : ''}" onclick="filterCat('${c.id}')">
+      <span class="cat-icon">${c.icon}</span>
+      <span>${c.name}</span>
+      <span class="cat-count">${count}</span>
+    </li>`;
+  }).join('');
+
+  const tagList = document.getElementById('tagList');
+  tagList.innerHTML = HOT_TAGS.map(t =>
+    `<span class="tag-chip" onclick="filterTag('${t}')">${t}</span>`
+  ).join('');
+}
+
+function filterCat(catId) {
+  currentCat = catId;
+  currentPage = 1;
+  searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  renderCategories();
+  renderPosts();
+}
+
+function filterTag(tag) {
+  searchQuery = tag;
+  currentCat = 'all';
+  currentPage = 1;
+  document.getElementById('searchInput').value = tag;
+  renderCategories();
+  renderPosts();
+}
+
+/* ==================== 排序 ==================== */
+function setSort(sort, btn) {
+  currentSort = sort;
+  currentPage = 1;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPosts();
+}
+
+function switchSection(sec) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (sec === 'latest') { currentSort = 'latest'; currentPage = 1; }
+  else if (sec === 'hot') { currentSort = 'hot'; currentPage = 1; }
+  else { currentSort = 'default'; currentPage = 1; }
+  renderPosts();
+}
+
+/* ==================== 搜索 ==================== */
+function handleSearch(val) {
+  searchQuery = val.trim();
+  currentPage = 1;
+  renderPosts();
+}
+
+/* ==================== 帖子列表 ==================== */
+function getFilteredPosts() {
+  let list = [...posts];
+  if (currentCat !== 'all') list = list.filter(p => p.cat === currentCat);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(p =>
+      p.title.toLowerCase().includes(q) ||
+      p.content.toLowerCase().includes(q) ||
+      (p.tags || []).some(t => t.toLowerCase().includes(q)) ||
+      p.author.toLowerCase().includes(q)
+    );
+  }
+  // 置顶的永远在前
+  const pinned = list.filter(p => p.pinned);
+  const normal = list.filter(p => !p.pinned);
+
+  if (currentSort === 'latest') normal.sort((a, b) => b.time - a.time);
+  else if (currentSort === 'hot') normal.sort((a, b) => b.views - a.views);
+  else if (currentSort === 'replies') normal.sort((a, b) => b.replies.length - a.replies.length);
+  else normal.sort((a, b) => (b.likes + b.views / 10 + b.replies.length * 5) - (a.likes + a.views / 10 + a.replies.length * 5));
+
+  return [...pinned, ...normal];
+}
+
+function renderPosts() {
+  const filtered = getFilteredPosts();
+  const total = filtered.length;
+  document.getElementById('resultCount').textContent = `共 ${total} 篇帖子`;
+
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = filtered.slice(start, start + PAGE_SIZE);
+
+  const container = document.getElementById('postList');
+  if (page.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <div class="empty-title">暂无相关帖子</div>
+      <div class="empty-sub">换个关键词试试，或者<button style="color:var(--primary);background:none;border:none;cursor:pointer;font-size:14px;" onclick="openNewPost()">来发第一篇</button>吧！</div>
+    </div>`;
+  } else {
+    container.innerHTML = page.map(post => postCardHTML(post)).join('');
+  }
+
+  renderPagination(total);
+}
+
+function postCardHTML(post) {
+  const catObj = CATEGORIES.find(c => c.id === post.cat) || CATEGORIES[0];
+  const liked = isLiked('post', post.id);
+  return `<div class="post-card ${post.pinned ? 'pinned' : ''}" onclick="openPost(${post.id})">
+    <div class="post-meta">
+      <div class="post-avatar" style="background:${avatarColor(post.author)}">${avatarLetter(post.author)}</div>
+      <span class="post-author">${post.author}</span>
+      <span class="post-time">${timeAgo(post.time)}</span>
+      ${post.pinned ? '<span class="post-pin-tag">📌 置顶</span>' : ''}
+      <span class="post-cat-badge ${catObj.badge}">${catObj.icon} ${catObj.name}</span>
+    </div>
+    <div class="post-title">${post.title}</div>
+    <div class="post-excerpt">${post.content}</div>
+    ${post.tags && post.tags.length ? `<div class="post-tags">${post.tags.map(t => `<span class="post-tag">#${t}</span>`).join('')}</div>` : ''}
+    <div class="post-footer">
+      <div class="post-stat"><span>👁</span>${numFmt(post.views)}</div>
+      <div class="post-stat"><span>💬</span>${post.replies.length}</div>
+      <button class="post-like-btn ${liked ? 'liked' : ''}" onclick="toggleLike(event,'post',${post.id})">
+        <span>${liked ? '❤️' : '🤍'}</span>${numFmt(post.likes)}
+      </button>
+    </div>
+  </div>`;
+}
+
+/* ==================== 分页 ==================== */
+function renderPagination(total) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const pg = document.getElementById('pagination');
+  if (pages <= 1) { pg.innerHTML = ''; return; }
+  let html = `<button class="page-btn ${currentPage === 1 ? 'disabled' : ''}" onclick="goPage(${currentPage - 1})">‹</button>`;
+  for (let i = 1; i <= pages; i++) {
+    if (pages > 7 && Math.abs(i - currentPage) > 2 && i !== 1 && i !== pages) {
+      if (i === 2 || i === pages - 1) html += `<span style="padding:0 4px;color:var(--text-muted)">…</span>`;
+      continue;
+    }
+    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn ${currentPage === pages ? 'disabled' : ''}" onclick="goPage(${currentPage + 1})">›</button>`;
+  pg.innerHTML = html;
+}
+
+function goPage(p) {
+  const filtered = getFilteredPosts();
+  const pages = Math.ceil(filtered.length / PAGE_SIZE);
+  if (p < 1 || p > pages) return;
+  currentPage = p;
+  renderPosts();
+  window.scrollTo({ top: 64, behavior: 'smooth' });
+}
+
+/* ==================== 帖子详情 ==================== */
+function openPost(id) {
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+  currentPostId = id;
+  post.views++;
+
+  document.getElementById('modalTitle').textContent = post.title;
+
+  const catObj = CATEGORIES.find(c => c.id === post.cat) || CATEGORIES[0];
+  document.getElementById('modalMeta').innerHTML = `
+    <div class="modal-author-avatar" style="background:${avatarColor(post.author)}">${avatarLetter(post.author)}</div>
+    <div class="modal-author-info">
+      <div class="modal-author-name">${post.author}</div>
+      <div class="modal-author-time">${new Date(post.time).toLocaleString('zh-CN')} · ${numFmt(post.views)} 次浏览</div>
+    </div>
+    <span class="post-cat-badge ${catObj.badge}" style="margin-left:auto">${catObj.icon} ${catObj.name}</span>
+  `;
+
+  document.getElementById('modalContent').textContent = post.content;
+
+  const liked = isLiked('post', post.id);
+  document.getElementById('modalActions').innerHTML = `
+    <button class="action-btn ${liked ? 'liked' : ''}" id="modalLikeBtn" onclick="toggleLike(event,'post',${post.id},true)">
+      <span>${liked ? '❤️' : '🤍'}</span> 点赞 <strong id="modalLikeCount">${numFmt(post.likes)}</strong>
+    </button>
+    <button class="action-btn" onclick="sharePost(${post.id})"><span>🔗</span> 分享</button>
+    ${currentUser && currentUser.name === post.author ? `<button class="action-btn" style="color:var(--accent);margin-left:auto" onclick="deletePost(${post.id})"><span>🗑</span> 删除</button>` : ''}
+  `;
+
+  renderReplies(post);
+  openModal('postOverlay');
+  renderPosts();
+}
+
+function renderReplies(post) {
+  document.getElementById('replyCountBadge').textContent = post.replies.length;
+  const list = document.getElementById('replyList');
+  if (post.replies.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:14px;">暂无回复，来说第一句话吧 👋</div>`;
+    return;
+  }
+  list.innerHTML = post.replies.map((r, i) => {
+    const liked = isLiked('reply', r.id);
+    return `<div class="reply-item">
+      <div class="reply-avatar" style="background:${avatarColor(r.author)}">${avatarLetter(r.author)}</div>
+      <div class="reply-body">
+        <div class="reply-header">
+          <span class="reply-author">${r.author}</span>
+          <span class="reply-time">${timeAgo(r.time)}</span>
+          <span class="reply-floor">#${i + 1} 楼</span>
+        </div>
+        <div class="reply-content">${r.content}</div>
+        <div class="reply-actions">
+          <button class="reply-like-btn ${liked ? 'liked' : ''}" onclick="toggleLike(event,'reply',${r.id},false,${post.id})">
+            <span>${liked ? '❤️' : '🤍'}</span> ${r.likes}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function submitReply() {
+  if (!currentUser) { toast('请先登录才能回复', 'error'); openModal('loginOverlay'); return; }
+  const content = document.getElementById('replyEditor').value.trim();
+  if (!content) { toast('回复内容不能为空', 'error'); return; }
+  if (content.length > 1000) { toast('回复内容不超过1000字', 'error'); return; }
+
+  const post = posts.find(p => p.id === currentPostId);
+  const newReply = {
+    id: Date.now(),
+    author: currentUser.name,
+    content,
+    time: Date.now(),
+    likes: 0,
+  };
+  post.replies.push(newReply);
+  document.getElementById('replyEditor').value = '';
+  renderReplies(post);
+  toast('回复成功！', 'success');
+  renderPosts();
+}
+
+function deletePost(id) {
+  if (!currentUser) return;
+  if (!confirm('确定要删除这篇帖子吗？')) return;
+  posts = posts.filter(p => p.id !== id);
+  closeModal('postOverlay');
+  renderPosts();
+  toast('帖子已删除', 'success');
+}
+
+function sharePost(id) {
+  const url = window.location.href.split('?')[0] + '?post=' + id;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => toast('链接已复制到剪贴板 🔗', 'success'));
+  } else {
+    toast('分享链接：' + url);
+  }
+}
+
+/* ==================== 点赞 ==================== */
+const likedSet = new Set(JSON.parse(localStorage.getItem('forumLikes') || '[]'));
+function isLiked(type, id) { return likedSet.has(type + '_' + id); }
+function saveLikes() { localStorage.setItem('forumLikes', JSON.stringify([...likedSet])); }
+
+function toggleLike(e, type, id, inModal = false, postId = null) {
+  e.stopPropagation();
+  if (!currentUser) { toast('请先登录才能点赞', 'error'); openModal('loginOverlay'); return; }
+
+  const key = type + '_' + id;
+  if (type === 'post') {
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    if (likedSet.has(key)) { likedSet.delete(key); post.likes--; toast('已取消点赞'); }
+    else { likedSet.add(key); post.likes++; toast('点赞成功！❤️', 'success'); }
+    saveLikes();
+    renderPosts();
+    if (inModal) {
+      const btn = document.getElementById('modalLikeBtn');
+      const liked = likedSet.has(key);
+      btn.className = 'action-btn ' + (liked ? 'liked' : '');
+      btn.querySelector('span').textContent = liked ? '❤️' : '🤍';
+      document.getElementById('modalLikeCount').textContent = numFmt(post.likes);
+    }
+  } else if (type === 'reply' && postId) {
+    const post = posts.find(p => p.id === postId);
+    const reply = post && post.replies.find(r => r.id === id);
+    if (!reply) return;
+    if (likedSet.has(key)) { likedSet.delete(key); reply.likes--; toast('已取消点赞'); }
+    else { likedSet.add(key); reply.likes++; toast('点赞成功！❤️', 'success'); }
+    saveLikes();
+    renderReplies(post);
+  }
+}
+
+/* ==================== 发帖 ==================== */
+function openNewPost() {
+  if (!currentUser) { toast('请先登录才能发帖', 'error'); openModal('loginOverlay'); return; }
+  // 填充板块选择
+  const catSel = document.getElementById('newPostCat');
+  catSel.innerHTML = CATEGORIES.filter(c => c.id !== 'all').map(c =>
+    `<option value="${c.id}">${c.icon} ${c.name}</option>`
+  ).join('');
+  if (currentCat !== 'all') catSel.value = currentCat;
+  document.getElementById('newPostTitle').value = '';
+  document.getElementById('newPostContent').value = '';
+  document.getElementById('newPostTags').value = '';
+  openModal('newPostOverlay');
+}
+
+function submitNewPost() {
+  if (!currentUser) return;
+  const title = document.getElementById('newPostTitle').value.trim();
+  const content = document.getElementById('newPostContent').value.trim();
+  const cat = document.getElementById('newPostCat').value;
+  const tagsRaw = document.getElementById('newPostTags').value.trim();
+
+  if (!title) { toast('请填写标题', 'error'); return; }
+  if (title.length > 100) { toast('标题不超过100字', 'error'); return; }
+  if (!content) { toast('请填写内容', 'error'); return; }
+  if (content.length > 10000) { toast('内容不超过10000字', 'error'); return; }
+
+  const tags = tagsRaw ? tagsRaw.split(/[,，]+/).map(t => t.trim()).filter(Boolean).slice(0, 5) : [];
+  const newPost = {
+    id: Date.now(),
+    title, content, cat,
+    author: currentUser.name,
+    time: Date.now(),
+    views: 1, likes: 0, replies: [],
+    tags,
+  };
+  posts.unshift(newPost);
+  closeModal('newPostOverlay');
+  currentCat = 'all';
+  currentSort = 'latest';
+  currentPage = 1;
+  renderCategories();
+  renderPosts();
+  renderHotList();
+  renderStats();
+  toast('发布成功！🎉', 'success');
+  setTimeout(() => openPost(newPost.id), 300);
+}
+
+/* ==================== 右侧热门 & 统计 ==================== */
+function renderHotList() {
+  const sorted = [...posts].sort((a, b) => b.views - a.views).slice(0, 6);
+  document.getElementById('hotList').innerHTML = sorted.map((p, i) => `
+    <div class="hot-item" onclick="openPost(${p.id})">
+      <div class="hot-rank ${i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : ''}">${i + 1}</div>
+      <div>
+        <div class="hot-title">${p.title}</div>
+        <div class="hot-views">👁 ${numFmt(p.views)} · 💬 ${p.replies.length}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStats() {
+  const totalViews = posts.reduce((s, p) => s + p.views, 0);
+  const totalReplies = posts.reduce((s, p) => s + p.replies.length, 0);
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${numFmt(posts.length)}</div><div class="stat-label">帖子数</div></div>
+    <div class="stat-box"><div class="stat-num">${numFmt(totalReplies)}</div><div class="stat-label">回复数</div></div>
+    <div class="stat-box"><div class="stat-num">${numFmt(totalViews)}</div><div class="stat-label">总浏览</div></div>
+    <div class="stat-box"><div class="stat-num">${numFmt(posts.reduce((s, p) => s + p.likes, 0))}</div><div class="stat-label">总点赞</div></div>
+  `;
+}
+
+function renderOnline() {
+  const users = ['阿强', '小雨', 'Tom', '码农小张', '天文爱好者', '游戏发现者', '星空猎人', '厨房探险家'];
+  const online = users.slice(0, Math.floor(Math.random() * 4) + 4);
+  document.getElementById('onlineList').innerHTML =
+    `<span style="font-size:13px;color:var(--text-muted)">在线 <strong style="color:var(--success)">${online.length}</strong> 人：</span>` +
+    online.map(u => `<span style="font-size:13px;color:var(--text)">${u}</span>`).join('<span style="color:var(--text-light)">、</span>');
+}
+
+/* ==================== 初始化 ==================== */
+function init() {
+  updateUserUI();
+  renderCategories();
+  renderPosts();
+  renderHotList();
+  renderStats();
+  renderOnline();
+  setInterval(renderOnline, 30000);
+}
+
+init();
+</script>
+</body>
+</html>
